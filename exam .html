@@ -1,0 +1,632 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>اختبار إلكتروني</title>
+
+    <!-- خط Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- ملف التنسيق -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- صفحة الدخول -->
+        <div id="loginPage">
+            <h1>🌸 اختبار إلكتروني 🌸</h1>
+
+            <input id="studentName" placeholder="اكتبي اسمك هنا">
+
+            <button onclick="startExam()">
+                دخول الاختبار
+            </button>
+        </div>
+
+        <!-- صفحة الأسئلة -->
+        <div id="examPage" style="display:none;">
+
+            <h2 id="welcome"></h2>
+
+            <div id="questionBox">
+                <!-- الأسئلة تظهر هنا -->
+            </div>
+
+            <div class="buttons">
+                <button onclick="previousQuestion()">السابق</button>
+                <button onclick="nextQuestion()">التالي</button>
+            </div>
+
+            <button onclick="finishExam()" class="finish">
+                إنهاء الاختبار
+            </button>
+
+        </div>
+
+        <!-- صفحة النتيجة -->
+        <div id="resultPage" style="display:none;">
+
+            <h1>النتيجة 🌸</h1>
+
+            <h2 id="score"></h2>
+
+            <h3>الإجابات الصحيحة:</h3>
+
+            <div id="answers"></div>
+
+            <button onclick="restartExam()">
+                إعادة الاختبار
+            </button>
+
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html><style>body{
+    margin:0;
+    padding:0;
+    font-family:'Cairo', Arial, sans-serif;
+    direction:rtl;
+
+    background-image:url("https://i.postimg.cc/Y9T6R6QS/Screenshot-20260701-000540-Photos.jpg");
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+    background-attachment:fixed;
+
+    min-height:100vh;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+/* الصندوق الرئيسي */
+.container{
+    width:90%;
+    max-width:720px;
+    background:rgba(255,255,255,0.92);
+    backdrop-filter:blur(10px);
+    padding:30px;
+    border-radius:25px;
+    box-shadow:0 15px 35px rgba(0,0,0,0.3);
+}
+
+/* العناوين */
+h1,h2,h3{
+    text-align:center;
+    color:#d63384;
+}
+
+/* المدخل */
+input{
+    width:100%;
+    padding:15px;
+    margin:15px 0;
+    border-radius:15px;
+    border:2px solid #ffb3d9;
+    font-size:17px;
+    outline:none;
+}
+
+/* السؤال 💗 */
+.question{
+    background:linear-gradient(135deg,#ffe4f2,#fff0f6);
+    padding:20px;
+    border-radius:20px;
+    margin:20px 0;
+    border-right:5px solid #ff69b4;
+    box-shadow:0 5px 15px rgba(0,0,0,0.08);
+}
+
+/* الإجابات 💕 */
+.option{
+    display:block;
+    background:#ffc1dd;   /* بينك واضح */
+    padding:14px;
+    margin:12px 0;
+    border-radius:15px;
+    cursor:pointer;
+    transition:0.3s;
+    border:2px solid transparent;
+}
+
+/* عند المرور */
+.option:hover{
+    background:#ff9ecb;
+    transform:scale(1.02);
+}
+
+/* زرار */
+button{
+    width:100%;
+    padding:15px;
+    margin-top:12px;
+    border:none;
+    border-radius:18px;
+    background:linear-gradient(45deg,#ff69b4,#ff4fa1);
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:translateY(-3px);
+    box-shadow:0 8px 18px rgba(0,0,0,0.2);
+}
+
+/* اختيارات الأسئلة */
+.option input{
+    margin-left:10px;
+}
+
+/* أزرار التنقل */
+.buttons{
+    display:flex;
+    gap:10px;
+}
+
+/* النتيجة */
+#answers{
+    background:#fff0f8;
+    padding:15px;
+    border-radius:15px;
+    margin-top:15px;
+}</style><script>let student = "";
+let current = 0;
+let userAnswers = [];
+
+let questions = [
+{
+    type: "اختياري",
+    question: " تعريف الكمبيوتر هو ",
+    options: [
+        " برنامج تشغيل",
+        " جهاز الكتروني يخزن ويعالج البيانات",
+        " وحده تخزين فقط",
+        " شاشه عرض"
+    ],
+    answer: 2
+},
+{
+    type: "اختياري",
+    question: " البرنامج عباره عن",
+    options: [
+        " مكون مادي",
+        "معلومه جاهزه",
+        " وحده ادخال",
+        " سلسله تعليمات واوامر منطقيه"
+    ],
+    answer: 4
+},
+{
+    type: "اختياري",
+    question: " اي مما يلي من انواع الكمبيوتر المكتبي",
+    options: [
+        " Desktop ",
+        " laptop",
+        "Ram",
+        "smart Device"
+    ],
+    answer: 1
+},
+{
+    type: "اختياري",
+    question: " الاجهزه الذكيه تصنف ضمن",
+    options: [
+        " الكمبيوتر المكتبي",
+        " الكمبيوتر المحمول",
+        " smart Device",
+        " وحده اخراج"
+    ],
+    answer: 3
+},
+{
+    type: "اختياري",
+    question: " يعتمد تصنيف انواع الكمبيوتر على",
+    options: [
+        " اللون والشكل",
+        " السرعه والتكلفه والحجم",
+        " نوع الشاشه فقط",
+        " بلده التصنيع"
+    ],
+    answer: 2
+},
+{
+    type: "اختياري",
+    question: " البيانات هي",
+    options: [
+        " مجموعه حقائق خام من الملاحظات",
+        " معلومات تم تحليلها",
+        " برنامج",
+        " جهاز"
+    ],
+    answer: 1
+},
+{
+    type: "اختياري",
+    question: " المعلومات تنتج عن",
+    options: [
+        " حذف البيانات",
+        " ادخالها للجهاز",
+        " تخزينها فقط",
+        " معالجه البيانات"
+    ],
+    answer: 4
+},
+{
+    type: "اختياري",
+    question: " معالجه البيانات تعني",
+    options: [
+        " الغائها",
+        " طباعتها فقط",
+        " تصنيفها وتنظيمها وتحليلها",
+        " نسخها فقط"
+    ],
+    answer: 3
+},
+{
+    type: "اختياري",
+    question: " ايهما ليس من اشكال البيانات",
+    options: [
+        " ارقام",
+        " تقارير مطبوعه",
+        " صور",
+        " اصوات"
+    ],
+    answer: 2
+},
+{
+    type: "اختياري",
+    question: " Hardware يشمل",
+    options: [
+        " البرامج فقط",
+        " البيانات",
+        " المعلومات",
+        " المكونات الماديه التي يمكن لمسها"
+    ],
+    answer: 4
+},
+{
+    type: "اختياري",
+    question: " ايهما من وحدات الادخال",
+    options: [
+        " لوحه المفاتيح",
+        " الطابعه",
+        " الشاشه",
+        " الطابعه"
+    ],
+    answer: 1
+},
+{
+    type: "اختياري",
+    question: " ايهما من وحدات الاخراج",
+    options: [
+        " الفاره",
+        " الماسح الضوئي",
+        " الطابعه",
+        " الكاميرا"
+    ],
+    answer: 3
+},
+{
+    type: "اختياري",
+    question: " شاشه اللمس تعتبر",
+    options: [
+        " وحده ادخال فقط",
+        " وحده ادخال واخراج معا",
+        " وحده تخزين",
+        " وحده تشغيل"
+    ],
+    answer: 2
+},
+{
+    type: "اختياري",
+    question: " ميزه وسائط التخزين انها",
+    options: [
+        " تفقد البيانات في انقطاع التيار الكهربي",
+        " لا تخزن",
+        " بطيئه جدا",
+        " لا تفقد محتواها بانقطاع التيار الكهربي"
+    ],
+    answer: 4
+},
+{
+    type: "اختياري",
+    question: " مثال على وسائط التخزين",
+    options: [
+        " Flash Memory",
+        " Monitor",
+        " UPC",
+        " Keyboard"
+    ],
+    answer: 1
+},
+{
+    type: "اختياري",
+    question: " الذاكره التي تفقد بياناتها عند فصل الكهرباء هي",
+    options: [
+        " Rom",
+        " Ram",
+        " Hard Disk",
+        " CD"
+    ],
+    answer: 2
+},
+{
+    type: "اختياري",
+    question: " تتميز بانها Rom",
+    options: [
+        " للكتابه فقط",
+        " متطايره",
+        " للقراءه فقط ودائمه",
+        " مؤقته"
+    ],
+    answer: 3
+},
+{
+    type: "اختياري",
+    question: " المسؤول عن العمليات الحسابيه والمنطقيه هو",
+    options: [
+        " CPU",
+        " Ram",
+        " Hard disk ",
+        " printer "
+    ],
+    answer: 1
+},
+{
+    type: "اختياري",
+    question: " هي اختصار ALU",
+    options: [
+        " Control Unit",
+        " Logic Unit",
+        " Random Access",
+        " Arithmetic and Logic Unit"
+    ],
+    answer: 4
+},
+{
+    type: "اختياري",
+    question: " البيت الواحد يساوي",
+    options: [
+        " بيت1",
+        " بيت 8",
+        " بيت 1000",
+        " بيت 1024"
+    ],
+    answer: 2
+},
+{
+    type: "اختياري",
+    question: " وحده قياس سرعه المعالج هي",
+    options: [
+        " هرتز",
+        " بايت",
+        " جيجا بايت",
+        " ميجا بايت"
+    ],
+    answer: 1
+},
+{
+    type: "اختياري",
+    question: " السوفت وير هو",
+    options: [
+        " المكونات الماديه",
+        " وسائط تخزين",
+        " مجموعه برامج",
+        " وحدات ادخال"
+    ],
+    answer: 3
+},
+{
+    type: "اختياري",
+    question: " البرمجيات مفتوحه المصدر يعني",
+    options: [
+        " متاح للجميع",
+        " مجانيه دائما",
+        " يمكن تعديلها",
+        " كودها سري للشركه"
+    ],
+    answer: 4
+},
+{
+    type: "اختياري",
+    question: " مثال على برمجيات مفتوحه المصدر",
+    options: [
+        " Office 365",
+        " Gimp",
+        " Windows",
+        " Photoshop"
+    ],
+    answer: 2
+},
+{
+    type: "اختياري",
+    question: " وظيفه نظام التشغيل الاساسيه هي",
+    options: [
+        " الوسيط بين المستخدم والمكونات",
+        " تشغيل الالعاب فقط",
+        " تصنيع الجهاز",
+        " توصيل الانترنت"
+    ],
+    answer: 1
+},
+{
+    type: "اختياري",
+    question: " يجب تثبيت نظام التشغيل حتى",
+    options: [
+        " توفير الكهرباء",
+        " تشغيل الانترنت والمكونات",
+        " تشغيل البرامج والتطبيقات",
+        " تحسين الشكل"
+    ],
+    answer: 3
+},
+{
+    type: "اختياري",
+    question: " تعتمد على الادخال عن طريق CLI",
+    options: [
+        " الفاره",
+        " اللمس",
+        " المايكروفون",
+        " الكيبورد وكتابه الاوامر"
+    ],
+    answer: 4
+},
+{
+    type: "اختياري",
+    question: " GUI وحده الادخال الاساسيه في",
+    options: [
+        " الكيبورد",
+        " الفاره",
+        " الميكروفون",
+        " الكاميرا"
+    ],
+    answer: 2
+},
+{
+    type: "اختياري",
+    question: " تعد الكيسه من",
+    options: [
+        " وحدات التشغيل",
+        " وحدات التخزين",
+        " وحدات الاخراج",
+        " وحدات الادخال"
+    ],
+    answer: 1
+},
+{
+    type: "اختياري",
+    question: " كل مما يلي يعد من وحدات الادخال ما عدا",
+    options: [
+        " الماوس",
+        " الكيبورد",
+        " الطابعه",
+        " القلم الضوئي"
+    ],
+    answer: 3
+}
+];
+
+// ===============================
+// باقي الدوال (بدون تغيير منطقي)
+// ===============================
+
+function startExam() {
+
+    student = document.getElementById("studentName").value.trim();
+
+    if (student === "") {
+        alert("من فضلك اكتبي اسمك أولاً 🌸");
+        return;
+    }
+
+    document.getElementById("loginPage").style.display = "none";
+    document.getElementById("examPage").style.display = "block";
+
+    document.getElementById("welcome").innerHTML =
+        "أهلاً " + student + " 💗";
+
+    current = 0;
+    userAnswers = new Array(questions.length);
+
+    showQuestion();
+}
+
+function showQuestion() {
+
+    let q = questions[current];
+    let html = "";
+
+    html += "<div class='question'>";
+    html += "<h3>السؤال " + (current + 1) + " من " + questions.length + "</h3>";
+    html += "<p><b>" + q.question + "</b></p>";
+
+    for (let i = 0; i < q.options.length; i++) {
+
+        let checked = "";
+
+        if (userAnswers[current] === i + 1) checked = "checked";
+
+        html += `
+        <label class="option">
+            <input type="radio"
+                   name="answer"
+                   value="${i + 1}"
+                   ${checked}
+                   onchange="saveAnswer(${i + 1})">
+            ${q.options[i]}
+        </label>
+        `;
+    }
+
+    html += "</div>";
+
+    document.getElementById("questionBox").innerHTML = html;
+}
+
+function saveAnswer(answer) {
+    userAnswers[current] = answer;
+}
+
+function nextQuestion() {
+    if (current < questions.length - 1) {
+        current++;
+        showQuestion();
+    }
+}
+
+function previousQuestion() {
+    if (current > 0) {
+        current--;
+        showQuestion();
+    }
+}
+
+function finishExam() {
+
+    let score = 0;
+    let result = "";
+
+    for (let i = 0; i < questions.length; i++) {
+
+        if (userAnswers[i] === questions[i].answer) score++;
+
+        result += `
+        <div class="question">
+            <p><b>السؤال ${i + 1}</b></p>
+            <p>الإجابة الصحيحة: ${questions[i].answer}</p>
+        </div>
+        `;
+    }
+
+    document.getElementById("examPage").style.display = "none";
+    document.getElementById("resultPage").style.display = "block";
+
+    document.getElementById("score").innerHTML =
+        `درجتك: ${score} من ${questions.length} 🎉`;
+
+    document.getElementById("answers").innerHTML = result;
+}
+
+function restartExam() {
+
+    student = "";
+    current = 0;
+    userAnswers = [];
+
+    document.getElementById("studentName").value = "";
+
+    document.getElementById("resultPage").style.display = "none";
+    document.getElementById("loginPage").style.display = "block";
+}</script>
